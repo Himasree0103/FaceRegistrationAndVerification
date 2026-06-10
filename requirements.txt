@@ -1,0 +1,11 @@
+flask
+opencv-python
+ultralytics
+numpy
+psycopg2-binary
+sqlalchemy
+bcrypt
+insightface
+onnxruntime
+gunicorn
+python-dotenv

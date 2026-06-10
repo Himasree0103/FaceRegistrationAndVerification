@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biometric Identity Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background glow elements -->
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">🔒</span>
+                <h1>Face<span>Verification</span></h1>
+            </div>
+            <div class="user-status" id="userStatusHeader" style="display: none;">
+                <span id="activeUsername">User</span>
+                <button id="logoutBtn" class="btn btn-outline">Logout</button>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="app-main">
+            <!-- PANEL 1: AUTHENTICATION (SIGN UP & LOGIN) -->
+            <section id="authPanel" class="card main-card">
+                <div class="tabs-container">
+                    <button class="tab-btn active" id="tabSignUp">Sign Up</button>
+                    <button class="tab-btn" id="tabLogIn">Log In</button>
+                </div>
+
+                <!-- REGISTER SECTION -->
+                <div id="signUpForm" class="tab-content active">
+                    <h2 class="section-title">Create Account</h2>
+                    <p class="section-subtitle">Register using a secure username, password, and facial credential.</p>
+                    
+                    <div class="form-grid">
+                        <!-- Credentials Input -->
+                        <div class="credentials-col">
+                            <div class="form-group">
+                                <label for="regUsername">Username</label>
+                                <input type="text" id="regUsername" placeholder="Enter username (min 3 chars)" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label for="regPassword">Password</label>
+                                <input type="password" id="regPassword" placeholder="Enter secure password">
+                            </div>
+                            <div class="form-group">
+                                <label for="regConfirmPassword">Confirm Password</label>
+                                <input type="password" id="regConfirmPassword" placeholder="Confirm your password">
+                            </div>
+                        </div>
+
+                        <!-- Biometric Camera Input -->
+                        <div class="biometric-col">
+                            <label>Facial Credential Capture</label>
+                            <div class="camera-wrapper">
+                                <video id="regVideo" autoplay playsinline muted></video>
+                                <canvas id="regCanvas" style="display: none;"></canvas>
+                                <div class="scanner-overlay">
+                                    <div class="scan-line"></div>
+                                    <div class="scan-corner top-left"></div>
+                                    <div class="scan-corner top-right"></div>
+                                    <div class="scan-corner bottom-left"></div>
+                                    <div class="scan-corner bottom-right"></div>
+                                </div>
+                                <div class="camera-fallback" id="regCameraFallback">
+                                    <span>Camera Offline</span>
+                                </div>
+                            </div>
+                            <div class="camera-controls">
+                                <button id="btnStartRegCam" class="btn btn-secondary">Start Camera</button>
+                                <button id="btnCaptureReg" class="btn btn-primary" disabled>Capture & Register</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="regStatus" class="status-msg"></div>
+                </div>
+
+                <!-- LOGIN SECTION -->
+                <div id="logInForm" class="tab-content">
+                    <h2 class="section-title">Welcome Back</h2>
+                    <p class="section-subtitle">Access your account dashboard using credentials.</p>
+                    
+                    <div class="login-container">
+                        <div class="form-group">
+                            <label for="loginUsername">Username</label>
+                            <input type="text" id="loginUsername" placeholder="Enter your username">
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword" placeholder="Enter your password">
+                        </div>
+                        <button id="btnSubmitLogin" class="btn btn-primary btn-block">Log In</button>
+                        <div id="loginStatus" class="status-msg"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL 2: DASHBOARD (ACCESSIBLE POST-LOGIN) -->
+            <section id="dashboardPanel" class="card dashboard-card" style="display: none;">
+                <div class="dashboard-sidebar">
+                    <div class="sidebar-info">
+                        <div class="user-avatar">👤</div>
+                        <h3 id="sidebarUsername">Guest</h3>
+                        <p class="role">Authorized Session</p>
+                    </div>
+                    <nav class="sidebar-nav">
+                        <button class="nav-item active" data-module="faceVerification">
+                            <span class="icon">🛡️</span> Face Verification
+                        </button>
+                        <button class="nav-item" data-module="faceIdentification">
+                            <span class="icon">👥</span> Face Identification
+                        </button>
+                        <button class="nav-item" data-module="bodyIdentification">
+                            <span class="icon">🧍</span> Body Identification
+                        </button>
+                        <button class="nav-item" data-module="imageResizing">
+                            <span class="icon">📐</span> Image Resizing
+                        </button>
+                    </nav>
+                </div>
+
+                <div class="dashboard-content">
+                    <!-- Dashboard Module Views -->
+
+                    <!-- 1. FACE VERIFICATION -->
+                    <div id="modFaceVerification" class="module-view active">
+                        <h2>Face Verification</h2>
+                        <p class="module-description">Verify if your current live face matches the face template registered on this account.</p>
+                        
+                        <div class="module-grid">
+                            <div class="feed-section">
+                                <div class="camera-wrapper">
+                                    <video id="verifyVideo" autoplay playsinline muted></video>
+                                    <canvas id="verifyCanvas" style="display: none;"></canvas>
+                                    <div class="scanner-overlay">
+                                        <div class="scan-line"></div>
+                                    </div>
+                                    <div class="camera-fallback" id="verifyCameraFallback"><span>Camera Offline</span></div>
+                                </div>
+                                <div class="camera-controls">
+                                    <button id="btnStartVerifyCam" class="btn btn-secondary">Start Camera</button>
+                                    <button id="btnVerifyCapture" class="btn btn-primary" disabled>Verify Identity</button>
+                                </div>
+                            </div>
+                            
+                            <div class="results-section">
+                                <h3>Verification Result</h3>
+                                <div class="result-display" id="verifyResultDisplay">
+                                    <div class="result-placeholder">Waiting for face capture...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. FACE IDENTIFICATION -->
+                    <div id="modFaceIdentification" class="module-view">
+                        <h2>Face Identification (Multi-Face Crops)</h2>
+                        <p class="module-description">Detect all faces in the camera frame, crop them individually, and download with custom filenames.</p>
+                        
+                        <div class="module-grid">
+                            <div class="feed-section">
+                                <div class="camera-wrapper">
+                                    <video id="faceIdVideo" autoplay playsinline muted></video>
+                                    <canvas id="faceIdCanvas" style="display: none;"></canvas>
+                                    <div class="camera-fallback" id="faceIdCameraFallback"><span>Camera Offline</span></div>
+                                </div>
+                                <div class="camera-controls">
+                                    <button id="btnStartFaceIdCam" class="btn btn-secondary">Start Camera</button>
+                                    <button id="btnFaceIdCapture" class="btn btn-primary" disabled>Detect & Crop Faces</button>
+                                </div>
+                            </div>
+                            
+                            <div class="results-section">
+                                <h3>Detected Faces</h3>
+                                <div class="faces-results-container" id="faceIdResults">
+                                    <div class="result-placeholder">No faces processed yet.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. BODY IDENTIFICATION -->
+                    <div id="modBodyIdentification" class="module-view">
+                        <h2>Body Identification</h2>
+                        <p class="module-description">Detect all persons present in the scene and overlay bounding boxes.</p>
+                        
+                        <div class="module-grid">
+                            <div class="feed-section">
+                                <div class="camera-wrapper">
+                                    <video id="bodyIdVideo" autoplay playsinline muted></video>
+                                    <canvas id="bodyIdCanvas" style="display: none;"></canvas>
+                                    <div class="camera-fallback" id="bodyIdCameraFallback"><span>Camera Offline</span></div>
+                                </div>
+                                <div class="camera-controls">
+                                    <button id="btnStartBodyIdCam" class="btn btn-secondary">Start Camera</button>
+                                    <button id="btnBodyIdCapture" class="btn btn-primary" disabled>Identify Bodies</button>
+                                </div>
+                            </div>
+                            
+                            <div class="results-section">
+                                <h3>Processed Scene</h3>
+                                <div class="body-results-container" id="bodyIdResults">
+                                    <div class="result-placeholder">Captured frame with bounding boxes will render here.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. IMAGE RESIZING -->
+                    <div id="modImageResizing" class="module-view">
+                        <h2>Image Resizing</h2>
+                        <p class="module-description">Capture a camera frame and resize it to custom dimensions. Includes validation safety checks.</p>
+                        
+                        <div class="image-guideline-alert">
+                            <strong>Quality Guidelines:</strong>
+                            <p>Recommended resize range: 50% to 200% of the original dimensions. Excessive enlargement may result in pixelation and quality loss. Extremely small sizes reduce clarity.</p>
+                        </div>
+
+                        <div class="module-grid">
+                            <div class="feed-section">
+                                <div class="camera-wrapper">
+                                    <video id="resizeVideo" autoplay playsinline muted></video>
+                                    <canvas id="resizeCanvas" style="display: none;"></canvas>
+                                    <div class="camera-fallback" id="resizeCameraFallback"><span>Camera Offline</span></div>
+                                </div>
+                                
+                                <div class="resize-controls">
+                                    <div class="input-row">
+                                        <div class="form-group small">
+                                            <label for="resizeWidth">Width (px)</label>
+                                            <input type="number" id="resizeWidth" value="320" min="10" max="4000">
+                                        </div>
+                                        <div class="form-group small">
+                                            <label for="resizeHeight">Height (px)</label>
+                                            <input type="number" id="resizeHeight" value="240" min="10" max="4000">
+                                        </div>
+                                    </div>
+                                    <div class="camera-controls">
+                                        <button id="btnStartResizeCam" class="btn btn-secondary">Start Camera</button>
+                                        <button id="btnResizeCapture" class="btn btn-primary" disabled>Resize Captured Photo</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="results-section">
+                                <h3>Resized Result</h3>
+                                <div class="resize-results-container" id="resizeResults">
+                                    <div class="result-placeholder">No image resized yet.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>&copy; 2026 Aegis Biometrics Identity System. Webcam Authentication Module.</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
